@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 
 /// Menampilkan tombol aksi berdasarkan data ItemHomepage.
 ///
@@ -20,7 +21,7 @@ class ItemCard extends StatelessWidget {
       child: InkWell(
         // Aksi ketika kartu ditekan oleh pengguna.
         onTap: () {
-          // Menampilkan SnackBar sesuai tombol yang ditekan.
+          // Semua kartu menampilkan pesan sesuai nama tombol.
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -29,12 +30,17 @@ class ItemCard extends StatelessWidget {
               ),
             );
 
-          // Membuka form khusus untuk tombol Tambah Proyek.
+          // Kartu form membuka halaman yang sesuai.
           if (item.name == "Tambah Proyek") {
             Navigator.push(
               context,
+              MaterialPageRoute(builder: (context) => const ProjectFormPage()),
+            );
+          } else if (item.name == "Tambah Pengalaman") {
+            Navigator.push(
+              context,
               MaterialPageRoute(
-                builder: (context) => const ProjectFormPage(),
+                builder: (context) => const ExperienceFormPage(),
               ),
             );
           }
