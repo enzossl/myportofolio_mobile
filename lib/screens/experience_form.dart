@@ -92,6 +92,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: const Text('Add Experience Form'),
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
