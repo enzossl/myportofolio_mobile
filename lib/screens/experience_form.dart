@@ -214,6 +214,48 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
               ),
               const SizedBox(height: 24),
 
+              // Pratinjau diperbarui ketika pengguna mengubah isian form.
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Pratinjau Pengalaman',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Nama: ${_title.trim().isEmpty ? "Belum diisi" : _title.trim()}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Kategori: ${_categories[_category]}'),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Deskripsi: '
+                        '${_description.trim().isEmpty ? "Belum diisi" : _description.trim()}',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'URL Gambar: '
+                        '${_thumbnail.trim().isEmpty ? "Tidak diisi" : _thumbnail.trim()}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _showSummary,
                 child: const Text('Simpan'),
