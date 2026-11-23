@@ -13,6 +13,8 @@ melalui dialog About Me.
 
 ## Fitur
 
+### Fitur pada Tugas 7
+
 - Tiga kartu identitas: NPM, Name, dan Class.
 - Tiga tombol aksi: Lihat Proyek, Tambah Proyek, dan Logout.
 - Warna berbeda pada setiap tombol aksi.
@@ -23,6 +25,22 @@ melalui dialog About Me.
 Pada tahap Tugas 7, ketiga tombol aksi memberikan umpan balik berupa
 SnackBar. Navigasi daftar proyek, formulir tambah proyek, dan autentikasi
 belum diimplementasikan.
+
+### Perkembangan Tutorial 09 dan Tugas 8
+
+- Form Tambah Proyek dari Tutorial 09.
+- Penambahan kartu Tambah Pengalaman sehingga terdapat empat kartu aksi.
+- Form Pengalaman dengan nama, deskripsi, kategori, dan URL gambar opsional.
+- Validasi input wajib, batas panjang, kategori, dan format URL gambar.
+- Dialog ringkasan setelah seluruh input form Pengalaman valid.
+- Pratinjau pengalaman yang mengikuti perubahan input secara langsung.
+- Drawer bersama dengan opsi Home, Add Project, dan Add Experience.
+- Halaman utama yang dapat digulir dengan susunan kartu dua kolom.
+
+Pada tahap Tugas 8, tombol Simpan pada form Pengalaman menjalankan
+validasi dan menampilkan dialog ringkasan. Data belum dikirim ke backend
+atau disimpan secara permanen. Lihat Proyek dan Logout masih memberikan
+umpan balik berupa SnackBar.
 
 ## Kebutuhan Pengembangan
 
@@ -71,9 +89,14 @@ flutter analyze
 
 | Berkas | Tanggung jawab |
 |---|---|
-| `lib/main.dart` | Titik masuk aplikasi, pemanggilan runApp, dan konfigurasi MaterialApp serta tema. |
-| `lib/menu.dart` | Halaman utama, komponen InfoCard dan ItemCard, model ItemHomepage, serta dialog About Me. |
-| `pubspec.yaml` | Konfigurasi proyek, batas versi SDK, dan dependency. |
+| `lib/main.dart` | Titik masuk aplikasi serta konfigurasi MaterialApp dan tema. |
+| `lib/screens/menu.dart` | Halaman utama, InfoCard, data ItemHomepage, dan dialog About Me. |
+| `lib/screens/project_form.dart` | Form Tambah Proyek dari Tutorial 09. |
+| `lib/screens/experience_form.dart` | Form Pengalaman, validasi, dialog ringkasan, dan pratinjau langsung. |
+| `lib/widgets/project_card.dart` | Kartu aksi, SnackBar, dan navigasi dari kartu. |
+| `lib/widgets/left_drawer.dart` | Komponen drawer bersama untuk navigasi antarhalaman. |
+| `test/widget_test.dart` | Uji widget untuk profil, tombol aksi lama, navigasi form Proyek, dan dialog About Me. |
+| `pubspec.yaml` | Konfigurasi SDK dan dependency proyek. |
 | `analysis_options.yaml` | Konfigurasi analisis statis dan aturan lint. |
 
 ## Progres Mingguan
@@ -84,14 +107,32 @@ flutter analyze
 | Tugas 7 | Penambahan atribut warna pada ItemHomepage dan penerapan warna berbeda untuk setiap tombol. |
 | Tugas 7 | Perapian format dan komentar kode, pembagian ruang kartu identitas menggunakan Expanded, serta perataan isi kartu. |
 | Tugas 7 | Penambahan dialog About Me melalui tombol informasi pada AppBar. |
+| Tutorial 09 | Membuat form Proyek, navigasi antarhalaman, serta memisahkan halaman dan komponen ke folder screens dan widgets. |
+| Tugas 8 | Membuat form Pengalaman berdasarkan field Experience pada portofolio web, lengkap dengan validasi dan dialog ringkasan. |
+| Tugas 8 | Menambahkan kartu Tambah Pengalaman dan opsi Add Experience pada drawer bersama. |
+| Tugas 8 | Mengubah halaman utama menjadi dapat digulir dan menyusun empat kartu dalam dua kolom. |
+| Tugas 8 | Menambahkan pratinjau pengalaman yang mengikuti perubahan isian secara langsung. |
 
 Commit yang menunjukkan perkembangan tersebut:
 
+Commit perkembangan Tutorial 08 dan Tugas 7:
 - `6e880a7`: Tutorial 08: Basic Flutter.
 - `ecbbd56`: Membedakan warna setiap tombol aksi portofolio.
 - `c24a8bb`: Merapikan format dan dokumentasi komponen portofolio.
 - `60a113e`: Menyesuaikan tata letak kartu dan memperjelas komentar kode.
 - `c73bbf7`: Menambahkan dialog tentang saya pada halaman utama.
+
+Commit perkembangan Tutorial 09 dan Tugas 8:
+
+- `5e93592`: Menyelesaikan Tutorial 09, termasuk form Proyek,
+  navigasi, dan pemisahan struktur folder.
+- `6e99516`: Menambahkan form Pengalaman beserta validasi
+  dan dialog ringkasan.
+- `c4b893f`: Menghubungkan form Pengalaman melalui kartu utama
+  dan drawer.
+- `381e3a5`: Memusatkan judul halaman form Pengalaman.
+- `2789215`: Menambahkan pratinjau pengalaman secara langsung.
+- `b72e888`: Merapikan format kode form Proyek.
 
 ### Tugas 7
 
@@ -217,10 +258,96 @@ Commit yang menunjukkan perkembangan tersebut:
    parameter tipe generik, juga tidak dapat diterapkan hanya
    melalui hot reload.
 
+### Tugas 8
+
+1. **Jelaskan perbedaan antara Navigator.push(), Navigator.pushReplacement(), dan Navigator.pop(). Metode apa yang digunakan untuk membuka formulir dari kartu aksi? Jelaskan juga bagaimana opsi Home di drawer membawa pengguna kembali ke halaman utama.**
+
+   Navigator.push() menambahkan halaman baru ke atas tumpukan navigasi,
+   sehingga halaman sebelumnya tetap tersedia.
+
+   Navigator.pushReplacement() mengganti halaman aktif dengan halaman
+   baru. Opsi Home pada drawer menggunakannya untuk menampilkan
+   MyHomePage sebagai pengganti halaman aktif. Metode ini tidak
+   menghapus seluruh riwayat navigasi.
+
+   Navigator.pop() menutup rute teratas. Pada tombol Tutup di dialog,
+   metode ini menutup dialog dan memperlihatkan formulir kembali.
+   Pada opsi Add Experience di drawer, pop() menutup drawer terlebih
+   dahulu sebelum navigasi penggantian halaman dilakukan.
+
+   Metode yang saya gunakan untuk membuka formulir dari kartu aksi adalah
+   Navigator.push(). Ketika kartu Tambah Pengalaman ditekan, callback
+   onTap pada InkWell dijalankan. Di dalamnya, Navigator.push() membuka
+   ExperienceFormPage melalui MaterialPageRoute.
+
+   Halaman utama tetap berada di bawah halaman formulir dalam tumpukan
+   navigasi, sehingga pengguna dapat kembali menggunakan tombol kembali
+   bawaan perangkat jika tersedia.
+
+2. **Bagaimana susunan Scaffold, AppBar, dan Drawer membantu menjaga struktur halaman tetap konsisten? Berikan satu contoh penggunaan warna tema portofolio di lebih dari satu halaman.**
+
+   Scaffold menyediakan struktur halaman, termasuk tempat untuk
+   AppBar, drawer, dan body. AppBar menampilkan identitas halaman,
+   sedangkan Drawer menyediakan pilihan navigasi dengan susunan
+   yang konsisten.
+
+   Halaman utama dan formulir menggunakan komponen LeftDrawer yang
+   sama. Karena itu, perubahan opsi drawer berlaku pada seluruh
+   halaman yang menggunakannya.
+
+   Contoh penggunaan tema bersama adalah warna AppBar halaman utama
+   dan form Pengalaman yang mengambil
+   Theme.of(context).colorScheme.primary. Form Pengalaman juga
+   menggunakan colorScheme.onPrimary untuk warna konten AppBar.
+
+3. **Mengapa tata letak tersebut dipilih untuk formulir? Jelaskan peran widget pengatur jarak dan widget penggulir ketika ruang layar terbatas.**
+
+   Form Pengalaman menggunakan Column untuk menyusun input secara
+   vertikal sesuai urutan pengisian. Susunan ini memudahkan pengguna
+   membaca label, mengisi data, melihat pratinjau, dan menekan Simpan.
+
+   Padding memberikan jarak dari tepi halaman. SizedBox memberikan
+   jarak antarinput dan antarbagian agar tampilannya tidak rapat.
+
+   SingleChildScrollView memungkinkan seluruh isi form digulir ketika
+   layar pendek atau ruang mengecil karena keyboard tampil. Dialog
+   ringkasan juga menggunakan SingleChildScrollView agar teks panjang
+   tetap dapat dibaca.
+
+   Pada halaman utama, grid menggunakan shrinkWrap agar tingginya
+   mengikuti konten. NeverScrollableScrollPhysics menonaktifkan
+   guliran mandiri grid sehingga guliran ditangani oleh
+   SingleChildScrollView yang membungkus halaman.
+
+4. **Apa peran `GlobalKey<FormState>`, validator, dan validate() saat tombol Simpan ditekan? Berikan satu contoh nilai yang ditolak oleh validasi dan jelaskan mengapa memilih jenis input atau papan ketik saja belum cukup.**
+
+   `GlobalKey<FormState>` memberikan akses ke state Form. Setiap
+   validator memeriksa nilai field dan mengembalikan pesan kesalahan
+   jika tidak valid, atau null jika valid.
+
+   Saat Simpan ditekan, `_showSummary()` memanggil
+   `_formKey.currentState!.validate()`. Semua field yang memiliki
+   validator diperiksa. Jika ada yang tidak valid, fungsi berhenti
+   sebelum membuka dialog.
+
+   Contoh input yang ditolak adalah nama pengalaman berisi tiga spasi.
+   Setelah `trim()`, nilainya kosong sehingga tidak memenuhi aturan
+   field wajib. Nama juga dibatasi maksimal 255 berdasarkan
+   pemeriksaan panjang pada kode.
+
+   URL gambar bersifat opsional. Nilai kosong diterima, sedangkan
+   nilai yang diisi diperiksa panjang dan formatnya.
+
+   `TextInputType.url` hanya membantu menyediakan keyboard yang sesuai.
+   Pengguna tetap dapat mengetik atau menempelkan teks yang salah,
+   sehingga pemeriksaan melalui validator tetap diperlukan.
+
 ## Panduan Pemeriksaan
 
 Jalankan `flutter analyze`, kemudian uji aplikasi dengan
 `flutter run -d chrome`.
+
+### Pemeriksaan Tugas 7
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -233,6 +360,24 @@ Jalankan `flutter analyze`, kemudian uji aplikasi dengan
 | Tombol Tutup | Dialog tertutup dan halaman utama dapat digunakan kembali. |
 | Ukuran jendela diperkecil | Periksa kartu identitas dan teks agar tidak mengalami overflow. |
 | Analisis statis | Tidak ditemukan isu pada kode. |
+
+### Pemeriksaan Tugas 8
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| Halaman utama | Identitas dan empat kartu aksi tampil. |
+| Kartu Tambah Pengalaman | SnackBar muncul dan form Pengalaman terbuka. |
+| Drawer Add Experience | Form Pengalaman terbuka. |
+| Drawer Home dari form | Halaman utama tampil kembali. |
+| Input wajib kosong atau hanya spasi | Pesan kesalahan muncul dan dialog tidak terbuka. |
+| Nama melebihi 255 karakter | Input ditolak dengan pesan kesalahan. |
+| URL gambar kosong | Diterima karena opsional. |
+| URL salah atau melebihi 200 karakter | Input ditolak dengan pesan kesalahan. |
+| Input valid | Dialog menampilkan seluruh isian terbaru. |
+| Tombol Tutup pada dialog | Dialog tertutup dan isian form tetap tersedia. |
+| Pratinjau pengalaman | Mengikuti perubahan nama, deskripsi, kategori, dan URL. |
+| Layar sempit atau keyboard tampil | Input dan tombol Simpan tetap dapat dijangkau dengan menggulir. |
+| Analisis statis | flutter analyze tidak menemukan isu. |
 
 Analisis statis membantu menemukan masalah kode, tetapi pemeriksaan
 tampilan dan interaksi tetap dilakukan dengan menjalankan aplikasi.
@@ -251,6 +396,7 @@ mempelajari dan menerapkan perubahan sendiri.
 
 ### Bagian yang Dibantu AI
 
+Tugas 7 :
 - Pemeriksaan kesesuaian proyek dengan checklist dan rubrik.
 - Penjelasan pemodelan warna pada ItemHomepage.
 - Contoh penggunaan Expanded untuk membagi ruang kartu identitas.
@@ -261,8 +407,20 @@ mempelajari dan menerapkan perubahan sendiri.
 - Pemeriksaan interaksi dan tata letak melalui uji widget sementara,
   termasuk identifikasi overflow pada kartu tombol.
 
+Tugas 8 :
+- Panduan bertahap Tugas 8 berdasarkan kode Flutter dan model Experience
+  pada proyek web.
+- Contoh form Pengalaman, validasi, navigasi kartu dan drawer,
+  serta pratinjau langsung.
+- Penjelasan parameter widget, pengguliran, ListTile, Uri.tryParse(),
+  dan perbedaan hot reload dengan hot restart.
+- Diagnosis peringatan unused_element ketika tombol Simpan tidak
+  terpasang.
+- Draf jawaban reflektif dan pembaruan dokumentasi Tugas 8.
+
 ### Evaluasi Kritis dan Penyesuaian Manual
 
+Tugas 7 :
 AI tidak otomatis mengetahui preferensi bahasa, desain, dan informasi
 pribadi yang ingin saya tampilkan. Sebagai contoh, AI menyarankan
 judul “Tentang Saya”, sedangkan saya memilih “About Me” dan
@@ -287,8 +445,30 @@ dan memeriksa kembali tampilannya. Temuan ini menunjukkan bahwa
 saran AI perlu diverifikasi terhadap keseluruhan antarmuka,
 bukan hanya bagian yang sedang diperbaiki.
 
+Tugas  8 :
+Pada Tugas 8, saya menerapkan perubahan kode secara manual dan meminta
+penjelasan ketika saran menggunakan konsep yang belum saya pahami.
+Contohnya, AI menyarankan runes.length, lalu saya memilih memakai
+.length untuk menyederhanakan kode. Saya memahami bahwa perhitungan
+keduanya dapat berbeda untuk karakter Unicode tertentu.
+
+Contoh awal AI juga membuat kartu Pengalaman melewati SnackBar karena
+return dijalankan sebelum pemanggilan showSnackBar(). Setelah
+membandingkannya dengan perilaku kartu Proyek, saya menyesuaikan urutan
+kode agar kedua kartu menampilkan notifikasi sebelum membuka form.
+
+Saat menerapkan kartu pratinjau, tombol Simpan sempat ikut terhapus.
+Analisis statis kemudian melaporkan bahwa _showSummary tidak digunakan.
+Saya mengembalikan tombol dan menghubungkan onPressed ke _showSummary.
+
+Pengalaman ini menunjukkan bahwa contoh AI perlu dipahami alurnya dan
+diperiksa setelah diterapkan. Analisis statis membantu menemukan kode
+yang tidak digunakan, sedangkan perilaku navigasi dan tampilan perlu
+diperiksa melalui aplikasi yang berjalan.
+
 ### Link Log Prompting
 - Tugas 7 : https://chatgpt.com/s/cx_6afae6a0abec8191af94d98ace5025b1
+- Tugas 8 : https://chatgpt.com/s/cx_6b04497c51a481919912cf18f60bd718
 
 
 ## Referensi
