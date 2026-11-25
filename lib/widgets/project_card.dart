@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 /// Menampilkan tombol aksi berdasarkan data ItemHomepage.
 ///
-/// Ketukan menampilkan SnackBar sesuai nama tombol. SnackBar sebelumnya
-/// disembunyikan agar pesan tidak mengantre saat tombol ditekan berulang.
+/// Menangani daftar publik, form terproteksi, dan logout token.
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
 
@@ -20,7 +21,7 @@ class ItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         // Aksi ketika kartu ditekan oleh pengguna.
-        onTap: () {
+        onTap: () async {
           // Semua kartu menampilkan pesan sesuai nama tombol.
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -31,7 +32,15 @@ class ItemCard extends StatelessWidget {
             );
 
           // Kartu form membuka halaman yang sesuai.
-          if (item.name == "Tambah Proyek") {
+          if (item.name == "Lihat Proyek") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProjectListScreen()),
+            );
+          } else if (item.name == "Logout") {
+            await logoutWithFeedback(context);
+          } else if (item.name == "Tambah Proyek") {
+            if (!await ensureLoggedIn(context) || !context.mounted) return;
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),

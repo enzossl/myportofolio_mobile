@@ -1,13 +1,31 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
+  Future<void> _open(
+    BuildContext context,
+    Widget page, {
+    bool protected = false,
+  }) async {
+    final navigator = Navigator.of(context);
+    final routeContext = navigator.context;
+    navigator.pop();
+    if (protected && !await ensureLoggedIn(routeContext)) return;
+    if (!navigator.mounted) return;
+    navigator.pushReplacement(MaterialPageRoute(builder: (_) => page));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
     return Drawer(
       child: ListView(
         children: [
@@ -27,7 +45,7 @@ class LeftDrawer extends StatelessWidget {
                 SizedBox(height: 10),
                 Text(
                   'Explore personal projects and experiences!',
-                  style: TextStyle(fontSize: 15, color: Colors.white),
+                  style: TextStyle(color: Colors.white),
                 ),
               ],
             ),
@@ -35,38 +53,36 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => MyHomePage()),
-              );
-            },
+            onTap: () => _open(context, MyHomePage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: const Text('Lihat Proyek'),
+            onTap: () => _open(context, const ProjectListScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Project'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ProjectFormPage(),
-                ),
-              );
-            },
+            onTap: () =>
+                _open(context, const ProjectFormPage(), protected: true),
           ),
           ListTile(
             leading: const Icon(Icons.work_outline),
             title: const Text('Add Experience'),
-            onTap: () {
-              // Menutup drawer sebelum mengganti halaman aktif.
-              Navigator.pop(context);
-
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ExperienceFormPage(),
-                ),
-              );
+            onTap: () => _open(context, const ExperienceFormPage()),
+          ),
+          ListTile(
+            leading: Icon(isLoggedIn ? Icons.logout : Icons.login),
+            title: Text(isLoggedIn ? 'Logout' : 'Login'),
+            onTap: () async {
+              final navigator = Navigator.of(context);
+              final routeContext = navigator.context;
+              navigator.pop();
+              if (isLoggedIn) {
+                await logoutWithFeedback(routeContext);
+              } else {
+                await ensureLoggedIn(routeContext);
+              }
             },
           ),
         ],
