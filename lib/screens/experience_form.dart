@@ -58,8 +58,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     return null;
   }
 
-  /// Dialog hanya dibuka ketika seluruh input lolos validasi.
-
+  /// Memvalidasi formulir dan mengirim pengalaman ke API
+  /// menggunakan autentikasi token.
   Future<void> _submit() async {
     if (_isSubmitting || !_formKey.currentState!.validate()) {
       return;
