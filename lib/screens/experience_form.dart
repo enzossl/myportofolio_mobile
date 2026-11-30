@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 
 /// Halaman formulir untuk menambahkan pengalaman portofolio.
 class ExperienceFormPage extends StatefulWidget {
@@ -15,6 +21,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   String _description = '';
   String _category = 'full-time';
   String _thumbnail = '';
+  bool _isSubmitting = false;
 
   // Key sesuai nilai model Django, value untuk label pada tampilan.
   static const Map<String, String> _categories = {
@@ -52,38 +59,99 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   }
 
   /// Dialog hanya dibuka ketika seluruh input lolos validasi.
-  void _showSummary() {
-    if (!_formKey.currentState!.validate()) {
+
+  Future<void> _submit() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) {
       return;
     }
 
     FocusScope.of(context).unfocus();
 
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Ringkasan Pengalaman'),
-          content: SingleChildScrollView(
-            child: Text(
-              'Nama Pengalaman: ${_title.trim()}\n\n'
-              'Deskripsi: ${_description.trim()}\n\n'
-              'Kategori: ${_categories[_category]}\n\n'
-              'URL Gambar: '
-              '${_thumbnail.trim().isEmpty ? "Tidak diisi" : _thumbnail.trim()}',
-            ),
-          ),
+    final experience = Experience(
+      title: _title.trim(),
+      description: _description.trim(),
+      category: _category,
+      thumbnail: _thumbnail.trim(),
+    );
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      if (!await ensureLoggedIn(context) || !mounted) return;
+
+      final auth = context.read<AuthState>();
+      final token = auth.token;
+
+      if (token == null) return;
+
+      final created = await context.read<ApiClient>().createExperience(
+        experience,
+        token: token,
+      );
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Pengalaman berhasil ditambahkan!'),
+          content: Text('${created.title} sudah tersimpan di Django.'),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Tutup'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
             ),
           ],
+        ),
+      );
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement<void, void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (context) => const ExperienceListScreen(),
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+
+      if (error.statusCode == 401) {
+        try {
+          await context.read<AuthState>().logout();
+        } catch (_) {
+          // AuthState clears the local token in finally.
+        }
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi tidak valid. Silakan login kembali.'),
+          ),
         );
-      },
-    );
+
+        await ensureLoggedIn(context);
+      } else {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.userMessage)));
+      }
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Gagal memproses permintaan. Periksa koneksi dan daftar pengalaman sebelum mencoba lagi.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -113,6 +181,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
               // Nama pengalaman.
               TextFormField(
+                enabled: !_isSubmitting,
                 decoration: const InputDecoration(
                   labelText: 'Nama Pengalaman',
                   hintText: 'Software Engineering Intern',
@@ -143,6 +212,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
               // Deskripsi pengalaman.
               TextFormField(
+                enabled: !_isSubmitting,
                 decoration: const InputDecoration(
                   labelText: 'Deskripsi',
                   hintText: 'Ceritakan pengalamanmu...',
@@ -179,13 +249,15 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     child: Text(entry.value),
                   );
                 }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      _category = value;
-                    });
-                  }
-                },
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() {
+                            _category = value;
+                          });
+                        }
+                      },
                 validator: (value) {
                   if (value == null || !_categories.containsKey(value)) {
                     return 'Pilih kategori yang tersedia!';
@@ -198,6 +270,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
               // URL gambar boleh dikosongkan.
               TextFormField(
+                enabled: !_isSubmitting,
                 decoration: const InputDecoration(
                   labelText: 'URL Gambar (opsional)',
                   hintText: 'https://example.com/foto.png',
@@ -257,8 +330,14 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: _showSummary,
-                child: const Text('Simpan'),
+                onPressed: _isSubmitting ? null : _submit,
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Simpan'),
               ),
               const SizedBox(height: 16),
             ],
