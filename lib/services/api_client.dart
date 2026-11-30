@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -12,7 +13,7 @@ class ApiException implements Exception {
   String get userMessage => switch (statusCode) {
     400 => 'Data tidak valid atau username/password salah (400).',
     401 => 'Sesi tidak valid. Silakan login ulang (401).',
-    403 => 'Akun tidak punya izin. Tambah proyek memerlukan superuser (403).',
+    403 => 'Akun tidak memiliki izin untuk melakukan aksi ini (403).',
     _ => 'Permintaan gagal ($statusCode). Coba lagi.',
   };
 
@@ -58,6 +59,37 @@ class ApiClient {
         .timeout(const Duration(seconds: 20));
     _ensureSuccess(response);
     return Project.fromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client
+        .get(_uri('/api/v1/experience/'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+
+    _ensureSuccess(response);
+
+    return (jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>)
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final response = await _client
+        .post(
+          _uri('/api/v1/experience/'),
+          headers: _headers(token: token),
+          body: jsonEncode(experience.toJson()),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    _ensureSuccess(response);
+
+    return Experience.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
   }
