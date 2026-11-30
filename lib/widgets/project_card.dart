@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 
 /// Menampilkan tombol aksi berdasarkan data ItemHomepage.
 ///
@@ -45,12 +46,17 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),
             );
-          } else if (item.name == "Tambah Pengalaman") {
+          } else if (item.name == "Lihat Pengalaman") {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ExperienceFormPage(),
-              ),
+              MaterialPageRoute(builder: (_) => const ExperienceListScreen()),
+            );
+          } else if (item.name == "Tambah Pengalaman") {
+            if (!await ensureLoggedIn(context) || !context.mounted) return;
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
             );
           }
         },

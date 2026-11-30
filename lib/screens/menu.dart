@@ -21,6 +21,11 @@ class MyHomePage extends StatelessWidget {
       Colors.purple.shade700,
     ),
     ItemHomepage("Logout", Icons.logout, Colors.red.shade700),
+    ItemHomepage(
+      "Lihat Pengalaman",
+      Icons.work_history_outlined,
+      Colors.indigo.shade700,
+    ),
   ];
 
   @override
